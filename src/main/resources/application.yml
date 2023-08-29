@@ -1,0 +1,5 @@
+spring:
+  application:
+    name: iot-project
+server:
+  port: 18852
