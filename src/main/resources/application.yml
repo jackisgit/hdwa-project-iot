@@ -3,3 +3,13 @@ spring:
     name: iot-project
 server:
   port: 18852
+mqtt:
+  hostUrl: tcp://127.0.0.1:1883
+  username: admin
+  password: wanda@1234
+  client-id: HDWA-PROJECT-IOT
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
