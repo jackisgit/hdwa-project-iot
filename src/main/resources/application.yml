@@ -1,8 +1,15 @@
 spring:
   application:
     name: iot-project
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:6379}
+    database: 0
+#    password: ${REDIS_PASSWORD}
+
 server:
   port: 18852
+
 mqtt:
   hostUrl: tcp://127.0.0.1:1883
   username: admin
@@ -13,3 +20,6 @@ mqtt:
   keepAlive: 100
   isOpen: true
   qos: 1
+  default-topic: cloud/4503050040/setup,project/4503050040/report,project/4503050040/setdown
+  building-id: 4503050040
+
