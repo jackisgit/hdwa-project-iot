@@ -112,10 +112,6 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
                                 "  \"sequence_no\" : \"8513\"\n" +
                                 "}");
                     }
-                    //todo setup的后续处理逻辑
-                    if ("setup".equals(topicName)) {
-
-                    }
                 }
             } catch (Exception e) {
                 logger.error("接收消息处理异常：", e);
