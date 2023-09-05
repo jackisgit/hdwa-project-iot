@@ -35,7 +35,7 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
 
     private static final Logger logger = LoggerFactory.getLogger(MqttAcceptCallback.class);
 
-    private static final String PRERFIX_ACK_KEY = "ACK";
+    private static final String PREFIX_ACK_KEY = "ACK";
 
     @Autowired
     @Lazy
@@ -93,7 +93,7 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
                             final val content = jsonMessage.getJSONArray("content");
                             if (CollectionUtil.isNotEmpty(content)) {
                                 JSONObject jsonObject = content.getJSONObject(0);
-                                String redisKey = String.join("-", PRERFIX_ACK_KEY, jsonObject.getString("meter"), jsonObject.getString("funcid"), jsonObject.getString("value"));
+                                String redisKey = String.join("-", PREFIX_ACK_KEY, jsonObject.getString("meter"), jsonObject.getString("funcid"), jsonObject.getString("value"));
                                 redisUtil.set(redisKey, jsonObject, 12L);
                             }
                         }

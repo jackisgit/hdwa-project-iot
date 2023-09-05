@@ -36,7 +36,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
 
     private static final Logger logger = LoggerFactory.getLogger(PointReceiveServiceImpl.class);
 
-    private static final String PRERFIX_ACK_KEY = "ACK";
+    private static final String PREFIX_ACK_KEY = "ACK";
 
     @Autowired
     RedisUtil redisUtil;
@@ -80,7 +80,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
         }
         for (PointSetParam pointSetData : pointSetBatchParam.getPoints()) {
             if (ObjectUtil.isNotEmpty(pointSetData) && !BooleanUtil.isTrue(pointSetData.getVirtual())) {
-                String redisKey = String.join("-", PRERFIX_ACK_KEY, pointSetData.getMeter(), pointSetData.getFuncid() + "", pointSetData.getData() + "");
+                String redisKey = String.join("-", PREFIX_ACK_KEY, pointSetData.getMeter(), pointSetData.getFuncid() + "", pointSetData.getData() + "");
                 final val o = redisUtil.get(redisKey);
                 if (ObjectUtil.isNotEmpty(o)) {
                     Map<String, Object> jsonObject = (HashMap<String, Object>) o;
