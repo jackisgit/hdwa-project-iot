@@ -4,7 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONObject;
-import com.hdwa.iot.config.emqx.MqttSendClient;
+import com.hdwa.iot.config.cloudemqx.CloudMqttSendClient;
 import com.hdwa.iot.service.ICovertAndSendService;
 import com.hdwa.iot.utils.MqttUtil;
 import lombok.val;
@@ -26,13 +26,13 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
     private static final Logger logger = LoggerFactory.getLogger(CovertAndSendServiceImpl.class);
 
     @Autowired
-    MqttSendClient mqttSendClient;
+    CloudMqttSendClient cloudMqttSendClient;
 
     @Override
     public void covertAndSendMsgToMqttAndSocket(String topic, JSONObject jsonObject) {
         try {
             //推送给mqtt的数据不需要处理 直接推送
-            mqttSendClient.publish(topic, jsonObject.toString());
+            cloudMqttSendClient.publish(topic, jsonObject.toString());
             //通过socket推送的数据需要处理一下
             if (ObjectUtil.isNotEmpty(jsonObject)) {
                 val content = jsonObject.getJSONArray("content");

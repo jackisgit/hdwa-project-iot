@@ -6,7 +6,6 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.hdwa.iot.config.MqttProperties;
 import com.hdwa.iot.service.ICovertAndSendService;
-import com.hdwa.iot.utils.MqttUtil;
 import com.hdwa.iot.utils.RedisUtil;
 import lombok.val;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -89,6 +88,10 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
                             //往云端、sdk、边端报警推送数据
                             iCovertAndSendService.covertAndSendMsgToMqttAndSocket(cloudTopic, jsonMessage);
                         }
+                    }
+                    if ("setup".equals(topicName)) {
+                        JSONObject jsonMessage = JSON.parseObject(stringMessage);
+                        String packetType = jsonMessage.getString("packet_type");
                         if ("pointsetack".equals(packetType)) {
                             final val content = jsonMessage.getJSONArray("content");
                             if (CollectionUtil.isNotEmpty(content)) {
@@ -97,20 +100,6 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
                                 redisUtil.set(redisKey, jsonObject, 12L);
                             }
                         }
-                    }
-                    if ("setdown".equals(topicName)) {
-                        MqttUtil.publish("project/4503050040/report","{\n" +
-                                "  \"content\" : [ {\n" +
-                                "    \"endtime\" : \"20230830095000\",\n" +
-                                "    \"funcid\" : 8001,\n" +
-                                "    \"meter\" : \"Eq450305004095cbc447ce3349d9bd7e8775027554f0\",\n" +
-                                "    \"result\" : \"success\",\n" +
-                                "    \"time\" : \"20230830095000\",\n" +
-                                "    \"value\" : \"1.0\"\n" +
-                                "  } ],\n" +
-                                "  \"packet_type\" : \"pointsetack\",\n" +
-                                "  \"sequence_no\" : \"8513\"\n" +
-                                "}");
                     }
                 }
             } catch (Exception e) {

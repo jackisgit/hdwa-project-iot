@@ -10,16 +10,31 @@ spring:
 server:
   port: 18852
 
+#b端mqtt
 mqtt:
   hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
-  client-id: HDWA-PROJECT-IOT
+  client-id: HDWA-PROJECT-IOT-4503050040
   cleanSession: true
   reconnect: true
   keepAlive: 100
   isOpen: true
   qos: 1
-  default-topic: cloud/4503050040/setup,project/4503050040/report,project/4503050040/setdown
+  default-topic: cloud/4503050040/setup,project/4503050040/report
+  building-id: 4503050040
+
+#云端mqtt
+cloudmqtt:
+  hostUrl: tcp://127.0.0.1:1883
+  username: admin
+  password: wanda@1234
+  client-id: HDWA-PROJECT-IOT-4503050041
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
+  default-topic: cloud/4503050040/setup,project/4503050040/report
   building-id: 4503050040
 
