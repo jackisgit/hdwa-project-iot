@@ -3,7 +3,7 @@ spring:
     name: iot-project
   redis:
     host: ${REDIS_HOST:localhost}
-    port: ${REDIS_PORT:6379}
+    port: ${REDIS_PORT:16379}
     database: 0
 #    password: ${REDIS_PASSWORD}
 
@@ -15,26 +15,26 @@ mqtt:
   hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
-  client-id: HDWA-PROJECT-IOT-4503050040
+  client-id: HDWA-PROJECT-IOT-Pj2102110210
   cleanSession: true
   reconnect: true
   keepAlive: 100
   isOpen: true
   qos: 1
-  default-topic: cloud/4503050040/setup,project/4503050040/report
-  building-id: 4503050040
+  default-topic: cloud/2102110210/setup,project/2102110210/report
+  building-id: Pj2102110210
 
 #云端mqtt
 cloudmqtt:
-  hostUrl: tcp://127.0.0.1:1883
+  hostUrl: tcp://10.199.205.62:1883
   username: admin
   password: wanda@1234
-  client-id: HDWA-PROJECT-IOT-4503050041
+  client-id: HDWA-PROJECT-IOT-Pj2102110210
   cleanSession: true
   reconnect: true
   keepAlive: 100
   isOpen: true
   qos: 1
-  default-topic: cloud/4503050040/setup,project/4503050040/report
-  building-id: 4503050040
+  default-topic: cloud/2102110210/setup,cloud/2102110210/report
+  building-id: Pj2102110210
 

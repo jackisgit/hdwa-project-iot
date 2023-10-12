@@ -46,7 +46,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
 
     @Override
     public PointSetBatchParam syncPointreadsetBatch(PointSetBatchParam pointSetBatchParam) throws InterruptedException {
-        logger.info("收到sdk的控制指令为：{}", pointSetBatchParam.toString());
+        logger.info("收到sdk的控制指令：{}", pointSetBatchParam.toString());
         if (ObjectUtil.isEmpty(pointSetBatchParam) || ObjectUtil.isEmpty(pointSetBatchParam.getPoints())) {
             return pointSetBatchParam;
         }
@@ -118,7 +118,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
 
     @Override
     public PointSetBatchParam pointreadsetBatch(PointSetBatchParam pointSetBatchParam) {
-        logger.info("收到sdk的控制指令为：{}", pointSetBatchParam.toString());
+        logger.info("收到sdk的控制指令：{}", pointSetBatchParam.toString());
         if (ObjectUtil.isEmpty(pointSetBatchParam) || ObjectUtil.isEmpty(pointSetBatchParam.getPoints())) {
             return pointSetBatchParam;
         }

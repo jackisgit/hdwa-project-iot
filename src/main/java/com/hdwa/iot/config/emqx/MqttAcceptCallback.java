@@ -71,12 +71,10 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
      */
     @Override
     public void messageArrived(String topic, MqttMessage mqttMessage) throws Exception {
-        logger.info("开始接收消息------------");
         taskExecutor.execute(() -> {
             try {
-//                String message = new String(mqttMessage.getPayload(), "gb2312");
                 String stringMessage = new String(mqttMessage.getPayload(), StandardCharsets.UTF_8);
-                logger.info("消息topic为【{}】,接收控制消息内容为【{}】 ", topic, stringMessage);
+                logger.info("topic为【{}】,消息内容【{}】 ", topic, stringMessage);
                 if (StrUtil.isNotBlank(topic)) {
                     final val split = topic.split("/");
                     String topicName = split[2];

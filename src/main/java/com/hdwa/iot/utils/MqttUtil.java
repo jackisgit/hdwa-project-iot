@@ -31,7 +31,7 @@ public class MqttUtil {
      * @param message
      */
     public static void sendAllMessage(String message) {
-        logger.info("socket群发收到的消息为【{}】", message);
+        logger.info("推送webSocket消息【{}】", message);
         ChannelHandlerPool.getChannelGroup().writeAndFlush(new TextWebSocketFrame(message));
     }
 
