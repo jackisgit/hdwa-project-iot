@@ -1,7 +1,9 @@
 package com.hdwa.iot.service.impl;
 
+import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.hdwa.iot.config.MqttProperties;
@@ -14,6 +16,7 @@ import com.hdwa.iot.utils.MqttUtil;
 import com.hdwa.iot.utils.PacketNumGeneratorUtil;
 import com.hdwa.iot.utils.RedisUtil;
 import lombok.val;
+import org.apache.commons.lang.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -133,6 +136,8 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
                     pointSetBatchParam.setBuilding(pointSetBatchParam.getBuilding());
                     pointreadset_virtual(pointSetData, new Date());
                 } catch (Exception e) {
+                    pointSetData.setEndtime(DateUtil.formatDateDefault(new Date()));
+                    pointSetData.setStatus("finish:faile");
                     e.printStackTrace();
                 }
             }
@@ -146,23 +151,18 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
     }
 
     private void pointreadset_virtual(PointSetParam pointSetData, Date curr_time) {
-        pointSetData.setEndtime(DateUtil.formatDateDefault(curr_time));
-        pointSetData.setStatus("finish:success");
-        String sequence = "" + PacketNumGeneratorUtil.Instance().Generate();
-        JSONObject pointset = new JSONObject();
-        pointset.put("sequence_no", Long.parseLong(sequence));
-        pointset.put("mqtt_client_id", mqttProperties.getClientId());
-        pointset.put("packet_type", "reportpointset");
-        JSONArray content = new JSONArray();
-        JSONObject contentItem = new JSONObject();
-        contentItem.put("meter", pointSetData.getMeter());
-        contentItem.put("funcid", pointSetData.getFuncid());
-        contentItem.put("time", DateUtil.formatNow());
-        contentItem.put("value", pointSetData.getData());
-        contentItem.put("endtime", curr_time == null ? null : DateUtil.formatDateDefault(curr_time));
-        contentItem.put("result", "success");
-        content.add(contentItem);
-        pointset.put("content", content);
-        MqttUtil.publish("cloud/" + mqttProperties.getBuildingId() + "/setup", pointset.toString());
+        if (ObjectUtil.isNotEmpty(pointSetData)) {
+            pointSetData.setEndtime(DateUtil.formatDateDefault(curr_time));
+            pointSetData.setStatus("finish:success");
+            String meter = pointSetData.getMeter();
+            Integer funcId = pointSetData.getFuncid();
+            String time = DateUtil.formatDateDefault(curr_time);
+            String value = String.valueOf(pointSetData.getData());
+            String sendString = StrUtil.format("{};{};{};{}", time, meter, funcId, StringUtils.defaultString(value));
+            JSONObject msg = new JSONObject();
+            msg.put("type", "iot");
+            msg.put("data", sendString);
+            MqttUtil.sendAllMessage(msg.toJSONString());
+        }
     }
 }
