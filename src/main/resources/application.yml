@@ -1,3 +1,4 @@
+#需修改项目ID，其他默认无需修改
 spring:
   application:
     name: iot-project
@@ -10,6 +11,8 @@ spring:
 server:
   port: 18852
 
+websocket:
+  port: 18888
 #b端mqtt
 mqtt:
   hostUrl: tcp://127.0.0.1:1883
@@ -26,7 +29,7 @@ mqtt:
 
 #云端mqtt
 cloudmqtt:
-  hostUrl: tcp://10.199.205.62:1883
+  hostUrl: tcp://10.8.14.155:1883
   username: admin
   password: wanda@1234
   client-id: HDWA-PROJECT-IOT-Pj2102110210

@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: iot-project
+  redis:
+    host: ${REDIS_HOST:localhost}
+    port: ${REDIS_PORT:16379}
+    database: 0
+
+server:
+  port: 18858
+
+websocket:
+  port: 18888
+
+#边端mqtt
+mqtt:
+  hostUrl: tcp://127.0.0.1:1883
+  username: admin
+  password: wanda@1234
+  client-id: HDWA-PROJECT-IOT-3701030060
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
+  default-topic: cloud/3701030060/setup,project/3701030060/report
+
+#云端mqtt
+cloudmqtt:
+  hostUrl: tcp://10.8.14.155:1883
+  username: admin
+  password: wanda@1234
+  client-id: HDWA-PROJECT-IOT-Pj3701030060
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
+  default-topic: cloud/3701030060/setup,cloud/3701030060/report
+
