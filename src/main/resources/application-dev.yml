@@ -1,0 +1,6 @@
+#云端mqtt
+cloudmqtt:
+  hostUrl: tcp://10.199.205.62:1883
+  username: admin
+  password: wanda@1234
+
