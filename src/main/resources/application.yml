@@ -17,7 +17,7 @@ mqtt:
   hostUrl: tcp://127.0.0.1:1883
   username: admin
   password: wanda@1234
-  client-id: HDWA-PROJECT-IOT-${projectId}
+  client-id: HDWA-PROJECT-IOT-${projectIdNoPj}
   cleanSession: true
   reconnect: true
   keepAlive: 100
@@ -28,7 +28,7 @@ mqtt:
 
 #云端mqtt
 cloudmqtt:
-  client-id: HDWA-PROJECT-IOT-${projectId}
+  client-id: HDWA-PROJECT-IOT-${projectIdNoPj}
   cleanSession: true
   reconnect: true
   keepAlive: 100
