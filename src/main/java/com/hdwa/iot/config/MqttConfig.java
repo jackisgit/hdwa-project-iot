@@ -39,4 +39,5 @@ public class MqttConfig {
         mqttAcceptClient.connect();
         return mqttAcceptClient;
     }
+
 }

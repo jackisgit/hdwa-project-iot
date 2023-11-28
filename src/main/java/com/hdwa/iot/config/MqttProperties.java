@@ -65,5 +65,15 @@ public class MqttProperties {
      * 连接方式
      */
     private Integer qos;
+
+    /**
+     * 默认订阅topic
+     */
+    private String defaultTopic;
+
+    /**
+     * 广场id
+     */
+    private String buildingId;
 }
 
