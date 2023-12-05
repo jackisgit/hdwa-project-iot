@@ -21,8 +21,8 @@ public class HdwaProjectIotApplication {
     @Bean("MqttTaskExecutor")
     public ThreadPoolTaskExecutor taskExecutor() {
         ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
-        executor.setCorePoolSize(8); // 核心线程数
-        executor.setMaxPoolSize(16); // 最大线程数
+        executor.setCorePoolSize(12); // 核心线程数
+        executor.setMaxPoolSize(24); // 最大线程数
         executor.setKeepAliveSeconds(300); // 非核心线程活跃时间
         executor.setQueueCapacity(1048576); // 队列容量
         executor.setThreadNamePrefix("mqtt-executor-"); // 设置线程的前缀名

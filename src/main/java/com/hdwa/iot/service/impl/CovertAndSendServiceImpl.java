@@ -33,7 +33,7 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
         try {
             //推送给mqtt的数据不需要处理 直接推送
             cloudMqttSendClient.publish(topic, jsonObject.toString());
-            logger.info("topic【{}】,消息内容【{}】 ", topic, jsonObject.toString());
+//            logger.info("topic【{}】,消息内容【{}】 ", topic, jsonObject.toString());
             //通过socket推送的数据需要处理一下
             if (ObjectUtil.isNotEmpty(jsonObject)) {
                 val content = jsonObject.getJSONArray("content");

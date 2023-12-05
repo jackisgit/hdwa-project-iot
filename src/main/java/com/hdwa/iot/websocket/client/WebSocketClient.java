@@ -56,7 +56,7 @@ import java.net.URISyntaxException;
 public final class WebSocketClient {
 
     //    static final String URL = System.getProperty("url", "ws://127.0.0.1:9981/websocket");
-    static final String URL = System.getProperty("url", "ws://127.0.0.1:8858/websocket");
+    static final String URL = System.getProperty("url", "ws://10.8.14.155:30019/websocket?projectId=3701030060&type=iot");
 
     public static void main(String[] args) throws Exception {
         extracted();
