@@ -31,6 +31,10 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
     @Override
     public void covertAndSendMsgToMqttAndSocket(String topic, JSONObject jsonObject) {
         try {
+            String projectIdNoP = System.getProperty("projectIdNoPj");
+            String clientId = String.format("iot-project-%s-client-0", projectIdNoP);
+            //重新放入mqtt_client_id
+            jsonObject.put("mqtt_client_id",clientId);
             //推送给mqtt的数据不需要处理 直接推送
             cloudMqttSendClient.publish(topic, jsonObject.toString());
 //            logger.info("topic【{}】,消息内容【{}】 ", topic, jsonObject.toString());
