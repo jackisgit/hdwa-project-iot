@@ -58,7 +58,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
         for (PointSetParam pointSetParam : pointSetBatchParam.getPoints()) {
             if (BooleanUtil.isTrue(pointSetParam.getVirtual())) {
                 try {
-                    redisUtil.set(pointSetParam.getMeter() + "-" + pointSetParam.getFuncid(), String.valueOf(pointSetParam.getData()));
+                    redisUtil.set(pointSetParam.getMeter() + "-" + pointSetParam.getFuncid(), pointSetParam.getData());
                     pointSetParam.setBuilding(pointSetBatchParam.getBuilding());
                     pointreadset_virtual(pointSetParam, now);
                 } catch (Exception e) {
