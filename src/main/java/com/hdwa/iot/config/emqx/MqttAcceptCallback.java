@@ -74,7 +74,7 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
         taskExecutor.execute(() -> {
             try {
                 String stringMessage = new String(mqttMessage.getPayload(), StandardCharsets.UTF_8);
-                logger.info("topic为【{}】,消息内容【{}】 ", topic, stringMessage);
+                logger.info("topic【{}】, 消息【{}】 ", topic, stringMessage);
                 if (StrUtil.isNotBlank(topic)) {
                     final val split = topic.split("/");
                     String topicName = split[2];
