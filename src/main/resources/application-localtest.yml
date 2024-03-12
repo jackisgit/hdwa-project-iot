@@ -1,11 +1,13 @@
 #边端mqtt
 mqtt:
-  hostUrl: tcp://10.199.205.79:1883
+  hostUrl: tcp://10.53.32.205:1883
   username: admin
   password: wanda@1234
+  client-id: TEST-HDWA-PROJECT-IOT-${projectIdNoPj}
 
 #云端mqtt
 cloudmqtt:
-  hostUrl: tcp://10.199.205.62:1883
+  hostUrl: tcp://10.199.87.87:1893
   username: admin
   password: wanda@1234
+  client-id: TEST-HDWA-CLOUD-IOT-${projectIdNoPj}

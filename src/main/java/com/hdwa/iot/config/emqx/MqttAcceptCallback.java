@@ -16,11 +16,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 import org.springframework.stereotype.Component;
 
-import java.io.UnsupportedEncodingException;
 import java.nio.charset.StandardCharsets;
 
 
@@ -53,6 +53,9 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
     @Autowired
     RedisUtil redisUtil;
 
+    @Value("${executor.isPoint}")
+    private Boolean isPoint;
+
     /**
      * 客户端断开后触发
      *
@@ -73,18 +76,16 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
     public void messageArrived(String topic, MqttMessage mqttMessage) throws Exception {
         taskExecutor.execute(() -> {
             // 当前线程池的基本信息
-            StringBuilder stringBuffer = new StringBuilder();
-            stringBuffer.append("Active Threads: ").append(taskExecutor.getActiveCount()).append("\n");
-            stringBuffer.append("Queue Size: ").append(taskExecutor.getThreadPoolExecutor().getQueue().size()).append("\n");
-            stringBuffer.append("Completed Tasks: ").append(taskExecutor.getThreadPoolExecutor().getCompletedTaskCount());
-            logger.warn("线程池信息：" + stringBuffer);
-
+            if (isPoint) {
+                StringBuilder stringBuffer = new StringBuilder();
+                stringBuffer.append("Active Threads: ").append(taskExecutor.getActiveCount()).append("\n");
+                stringBuffer.append("Queue Size: ").append(taskExecutor.getThreadPoolExecutor().getQueue().size()).append("\n");
+                stringBuffer.append("Completed Tasks: ").append(taskExecutor.getThreadPoolExecutor().getCompletedTaskCount());
+                logger.warn("线程池信息：" + stringBuffer);
+            }
             try {
                 String stringMessage = new String(mqttMessage.getPayload(), StandardCharsets.UTF_8);
                 logger.info("topic【{}】, 消息【{}】 ", topic, stringMessage);
-                if (stringMessage.contains("Eq4401830001b3e8d64bccb444c581c4cb23c140996f")) {
-                    logger.warn(stringMessage);
-                }
                 if (StrUtil.isNotBlank(topic)) {
                     val split = topic.split("/");
                     String topicName = split[2];
@@ -130,12 +131,12 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
         try {
             MqttMessage message = token.getMessage();
             byte[] payload = message.getPayload();
-            String s = new String(payload, "UTF-8");
+            String s = new String(payload, StandardCharsets.UTF_8);
             logger.info("消息的内容是：" + s);
         } catch (MqttException e) {
             e.printStackTrace();
-        } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
+        } catch (Exception e) {
+            logger.error("发布消息出现异常", e);
         }
     }
 
@@ -148,14 +149,14 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
     @Override
     public void connectComplete(boolean b, String s) {
         logger.info("连接emq服务器成功,开始订阅主题");
-        final val defaultTopic = mqttProperties.getDefaultTopic();
+        val defaultTopic = mqttProperties.getDefaultTopic();
         if (StrUtil.isNotBlank(defaultTopic)) {
-            final val split = defaultTopic.split(",");
+            val split = defaultTopic.split(",");
             for (String topic : split) {
                 mqttAcceptClient.subscribe(topic, 1);
             }
             for (String topic : split) {
-                final val topic1 = mqttAcceptClient.getTopic(topic);
+                val topic1 = mqttAcceptClient.getTopic(topic);
                 logger.info("【{}】成功订阅", topic1.getName());
             }
         }

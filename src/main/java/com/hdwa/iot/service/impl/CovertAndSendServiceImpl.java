@@ -28,13 +28,13 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
     @Autowired
     CloudMqttSendClient cloudMqttSendClient;
 
+    String projectIdNoPj = System.getProperty("projectIdNoPj");
+
     @Override
     public void covertAndSendMsgToMqttAndSocket(String topic, JSONObject jsonObject) {
         try {
-            String projectIdNoP = System.getProperty("projectIdNoPj");
-            String clientId = String.format("iot-project-%s-client-0", projectIdNoP);
             //重新放入mqtt_client_id
-            jsonObject.put("mqtt_client_id", clientId);
+            jsonObject.put("mqtt_client_id", String.format("iot-project-%s-client-0", projectIdNoPj));
             //推送给mqtt的数据不需要处理 直接推送
             cloudMqttSendClient.publish(topic, jsonObject.toString());
             //通过socket推送的数据需要处理一下
@@ -53,9 +53,6 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
                         msg.put("data", sendString);
                         MqttUtil.sendAllMessage(msg.toJSONString());
                     }
-                }
-                if (jsonObject.toString().contains("Eq4401830001b3e8d64bccb444c581c4cb23c140996f")) {
-                    logger.warn(jsonObject.toString());
                 }
             }
         } catch (Exception e) {
