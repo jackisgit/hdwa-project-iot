@@ -72,11 +72,21 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
     @Override
     public void messageArrived(String topic, MqttMessage mqttMessage) throws Exception {
         taskExecutor.execute(() -> {
+            // 当前线程池的基本信息
+            StringBuilder stringBuffer = new StringBuilder();
+            stringBuffer.append("Active Threads: ").append(taskExecutor.getActiveCount()).append("\n");
+            stringBuffer.append("Queue Size: ").append(taskExecutor.getThreadPoolExecutor().getQueue().size()).append("\n");
+            stringBuffer.append("Completed Tasks: ").append(taskExecutor.getThreadPoolExecutor().getCompletedTaskCount());
+            logger.warn("线程池信息：" + stringBuffer);
+
             try {
                 String stringMessage = new String(mqttMessage.getPayload(), StandardCharsets.UTF_8);
                 logger.info("topic【{}】, 消息【{}】 ", topic, stringMessage);
+                if (stringMessage.contains("Eq4401830001b3e8d64bccb444c581c4cb23c140996f")) {
+                    logger.warn(stringMessage);
+                }
                 if (StrUtil.isNotBlank(topic)) {
-                    final val split = topic.split("/");
+                    val split = topic.split("/");
                     String topicName = split[2];
                     if ("report".equals(topicName)) {
                         String cloudTopic = topic.replace("project", "cloud");
@@ -91,7 +101,7 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
                         JSONObject jsonMessage = JSON.parseObject(stringMessage);
                         String packetType = jsonMessage.getString("packet_type");
                         if ("pointsetack".equals(packetType)) {
-                            final val content = jsonMessage.getJSONArray("content");
+                            val content = jsonMessage.getJSONArray("content");
                             if (CollectionUtil.isNotEmpty(content)) {
                                 JSONObject jsonObject = content.getJSONObject(0);
                                 String redisKey = String.join("-", PREFIX_ACK_KEY, jsonObject.getString("meter"), jsonObject.getString("funcid"), jsonObject.getString("value"));
