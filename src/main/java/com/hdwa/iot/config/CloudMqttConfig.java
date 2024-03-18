@@ -1,6 +1,5 @@
 package com.hdwa.iot.config;//package com.wd.iot.config;
 
-import com.hdwa.iot.config.cloudemqx.CloudMqttAcceptClient;
 import com.hdwa.iot.config.cloudemqx.CloudMqttSendClient;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -16,11 +15,6 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class CloudMqttConfig {
 
-    private static final Logger logger = LoggerFactory.getLogger(CloudMqttConfig.class);
-
-    @Autowired
-    private CloudMqttAcceptClient cloudMqttAcceptClient;
-
     @Autowired
     private CloudMqttSendClient cloudMqttSendClient;
 
@@ -35,10 +29,5 @@ public class CloudMqttConfig {
         return cloudMqttSendClient;
     }
 
-    @Bean
-    public CloudMqttAcceptClient getCloudMqttAcceptClient(){
-        cloudMqttSendClient.connect();
-        return cloudMqttAcceptClient;
-    }
 
 }

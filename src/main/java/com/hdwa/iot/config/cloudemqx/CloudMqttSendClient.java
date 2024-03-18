@@ -12,8 +12,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
 
-import java.util.UUID;
-
 /**
  * @auther liurs
  * @Description mqtt发送消息客户端
@@ -23,10 +21,7 @@ import java.util.UUID;
 @Primary
 public class CloudMqttSendClient {
 
-    private static final Logger logger = LoggerFactory.getLogger( CloudMqttSendClient.class);
-
-    @Autowired
-    private CloudMqttSendCallBack cloudMqttSendCallBack;
+    private static final Logger logger = LoggerFactory.getLogger(CloudMqttSendClient.class);
 
     @Autowired
     private CloudMqttProperties cloudMqttProperties;
@@ -38,15 +33,11 @@ public class CloudMqttSendClient {
         return client;
     }
 
-    private static void setClient(MqttClient client) {
-         CloudMqttAcceptClient.client = client;
-    }
 
-    public MqttClient connect() {
+    public void connect() {
 //        MqttClient client = null;
         try {
-            String uuid = UUID.randomUUID().toString().replaceAll("-", "");
-            client = new MqttClient(cloudMqttProperties.getHostUrl(), uuid, new MemoryPersistence());
+            client = new MqttClient(cloudMqttProperties.getHostUrl(), cloudMqttProperties.getClientId(), new MemoryPersistence());
             MqttConnectOptions options = new MqttConnectOptions();
             options.setUserName(cloudMqttProperties.getUsername());
             options.setPassword(cloudMqttProperties.getPassword().toCharArray());
@@ -55,19 +46,10 @@ public class CloudMqttSendClient {
             options.setCleanSession(true);
             options.setAutomaticReconnect(true);
             options.setMaxInflight(1048576);
-
-            try {
-                // 设置回调
-                client.setCallback(cloudMqttSendCallBack);
-                client.connect(options);
-                CloudMqttSendClient.setClient(client);
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+            client.connect(options);
         } catch (Exception e) {
             e.printStackTrace();
         }
-        return client;
     }
 
     /**
@@ -85,10 +67,8 @@ public class CloudMqttSendClient {
         message.setPayload(pushMessage.getBytes());
         try {
             client.publish(topic, message);
-        } catch (MqttException e) {
-            e.printStackTrace();
-        } finally {
-
+        } catch (Exception e) {
+            logger.error("发送消息出现异常", e);
         }
     }
 
@@ -99,8 +79,8 @@ public class CloudMqttSendClient {
      * @param topic       主题
      * @param pushMessage 消息体
      */
-    public void publish( String topic, String pushMessage) {
-       this.publish(true,topic,pushMessage);
+    public void publish(String topic, String pushMessage) {
+        this.publish(true, topic, pushMessage);
     }
 
     /**
@@ -110,7 +90,9 @@ public class CloudMqttSendClient {
      */
     public static void disconnect(MqttClient mqttClient) {
         try {
-            if (mqttClient != null) mqttClient.disconnect();
+            if (mqttClient != null) {
+                mqttClient.disconnect();
+            }
         } catch (MqttException e) {
             e.printStackTrace();
         }
@@ -123,7 +105,9 @@ public class CloudMqttSendClient {
      */
     public static void close(MqttClient mqttClient) {
         try {
-            if (mqttClient != null) mqttClient.close();
+            if (mqttClient != null) {
+                mqttClient.close();
+            }
         } catch (MqttException e) {
             e.printStackTrace();
         }
