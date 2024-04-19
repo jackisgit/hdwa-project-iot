@@ -49,7 +49,9 @@ public class SyncPointSetThread extends Thread {
             log.warn("推送point-set指令异常，异常数据为【{}】", pointSetData.toString());
             log.error("推送point-set指令异常：", e);
         } finally {
-            cdl.countDown();
+            if (cdl != null) {
+                cdl.countDown();
+            }
         }
     }
 
