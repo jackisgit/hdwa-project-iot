@@ -38,7 +38,7 @@ cloudmqtt:
 #消费mqtt线程信息
 executor:
   #   是否打印线程信息
-  isPoint: false
+  isPoint: true
   #   核心线程数
   corePoolSize: 20
   #   最大线程数
@@ -46,4 +46,4 @@ executor:
   #   线程存活时间
   keepAliveSeconds: 30
   #   队列容量
-  queueCapacity: 1000
+  queueCapacity: 10000

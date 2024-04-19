@@ -77,10 +77,9 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
         taskExecutor.execute(() -> {
             // 当前线程池的基本信息
             if (isPoint) {
-                StringBuilder stringBuffer = new StringBuilder();
-                stringBuffer.append("Active Threads: ").append(taskExecutor.getActiveCount()).append("\n");
-                stringBuffer.append("Queue Size: ").append(taskExecutor.getThreadPoolExecutor().getQueue().size()).append("\n");
-                stringBuffer.append("Completed Tasks: ").append(taskExecutor.getThreadPoolExecutor().getCompletedTaskCount());
+                String stringBuffer = "Active Threads: " + taskExecutor.getActiveCount() + "---" +
+                        "Queue Size: " + taskExecutor.getThreadPoolExecutor().getQueue().size() + "---" +
+                        "Completed Tasks: " + taskExecutor.getThreadPoolExecutor().getCompletedTaskCount();
                 logger.warn("线程池信息：" + stringBuffer);
             }
             try {
