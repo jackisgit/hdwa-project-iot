@@ -10,6 +10,7 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -68,8 +69,13 @@ public class MqttAcceptClient {
     /**
      * 重新连接
      */
+    @Scheduled(cron = "0 0/1 * * * ?")
     public void reconnection() {
+        if (client.isConnected()) {
+            return;
+        }
         try {
+            logger.warn("==============开始重新连接==============");
             client.connect();
         } catch (MqttException e) {
             e.printStackTrace();

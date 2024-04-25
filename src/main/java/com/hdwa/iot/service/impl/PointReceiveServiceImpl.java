@@ -1,6 +1,7 @@
 package com.hdwa.iot.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
+import cn.hutool.core.thread.ExecutorBuilder;
 import cn.hutool.core.util.BooleanUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
@@ -22,11 +23,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
+import java.util.*;
+import java.util.concurrent.*;
 
 /**
  * @author szj
@@ -47,9 +45,16 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
     @Autowired
     MqttProperties mqttProperties;
 
+    ExecutorService executor = ExecutorBuilder.create()
+            .setCorePoolSize(10)
+            .setMaxPoolSize(20)
+            .setWorkQueue(new LinkedBlockingQueue<>(1000))
+            .setHandler(new ThreadPoolExecutor.AbortPolicy())
+            .build();
+
     @Override
     public PointSetBatchParam syncPointreadsetBatch(PointSetBatchParam pointSetBatchParam) throws InterruptedException {
-        logger.info("收到sdk的控制指令：{}", pointSetBatchParam.toString());
+        logger.warn("syncPointreadsetBatch-收到sdk的控制指令：{}", pointSetBatchParam.toString());
         if (ObjectUtil.isEmpty(pointSetBatchParam) || ObjectUtil.isEmpty(pointSetBatchParam.getPoints())) {
             return pointSetBatchParam;
         }
@@ -73,7 +78,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
             if (ObjectUtil.isNotEmpty(pointSetData) && !BooleanUtil.isTrue(pointSetData.getVirtual())) {
                 pointSetData.setBuilding(pointSetBatchParam.getBuilding());
                 SyncPointSetThread thread = new SyncPointSetThread(pointSetData, cdl);
-                thread.start();
+                executor.submit(thread);
             }
         }
         boolean waitSuccess = cdl.await(10, TimeUnit.SECONDS);
@@ -97,6 +102,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
 
     @Override
     public PointSetParam syncPointreadset(PointSetParam pointSetData) throws InterruptedException {
+        logger.warn("syncPointreadset-收到sdk的控制指令：{}", pointSetData);
         pointSetData.setOperation("pointset");
         CountDownLatch cdl = new CountDownLatch(1);
         if (ObjectUtil.isNotEmpty(pointSetData) && BooleanUtil.isTrue(pointSetData.getVirtual())) {
@@ -109,7 +115,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
         }
         if (ObjectUtil.isNotEmpty(pointSetData) && !BooleanUtil.isTrue(pointSetData.getVirtual())) {
             SyncPointSetThread thread = new SyncPointSetThread(pointSetData, cdl);
-            thread.start();
+            executor.submit(thread);
         }
         boolean waitSuccess = cdl.await(1, TimeUnit.SECONDS);
         if (!waitSuccess) {
@@ -121,7 +127,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
 
     @Override
     public PointSetBatchParam pointreadsetBatch(PointSetBatchParam pointSetBatchParam) {
-        logger.info("收到sdk的控制指令：{}", pointSetBatchParam.toString());
+        logger.warn("pointreadsetBatch-收到sdk的控制指令：{}", pointSetBatchParam.toString());
         if (ObjectUtil.isEmpty(pointSetBatchParam) || ObjectUtil.isEmpty(pointSetBatchParam.getPoints())) {
             return pointSetBatchParam;
         }
@@ -144,7 +150,7 @@ public class PointReceiveServiceImpl implements IPointReceiveService {
             if (ObjectUtil.isNotEmpty(pointSetData) && !BooleanUtil.isTrue(pointSetData.getVirtual())) {
                 pointSetData.setBuilding(pointSetBatchParam.getBuilding());
                 SyncPointSetThread thread = new SyncPointSetThread(pointSetData);
-                thread.start();
+                executor.submit(thread);
             }
         }
         return pointSetBatchParam;
