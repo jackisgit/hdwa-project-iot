@@ -21,7 +21,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MqttAcceptClient {
 
-    private static final Logger logger = LoggerFactory.getLogger( MqttAcceptClient.class);
+    private static final Logger logger = LoggerFactory.getLogger(MqttAcceptClient.class);
 
     @Autowired
     private MqttAcceptCallback mqttAcceptCallback;
@@ -36,7 +36,7 @@ public class MqttAcceptClient {
     }
 
     private static void setClient(MqttClient client) {
-         MqttAcceptClient.client = client;
+        MqttAcceptClient.client = client;
     }
 
     /**
@@ -53,7 +53,7 @@ public class MqttAcceptClient {
             options.setKeepAliveInterval(mqttProperties.getKeepAlive());
             options.setAutomaticReconnect(mqttProperties.getReconnect());
             options.setCleanSession(mqttProperties.getCleanSession());
-             MqttAcceptClient.setClient(client);
+            MqttAcceptClient.setClient(client);
             try {
                 // 设置回调
                 client.setCallback(mqttAcceptCallback);
@@ -75,10 +75,20 @@ public class MqttAcceptClient {
             return;
         }
         try {
-            logger.warn("==============开始重新连接==============");
-            client.connect();
-        } catch (MqttException e) {
-            e.printStackTrace();
+            logger.warn("==============连接已经断开，开始重连");
+            client.disconnect();
+            client.close();
+            logger.warn("==============已断开之前连接");
+        } catch (Exception e) {
+            logger.error("断开连接出现异常", e);
+        }
+        try {
+            logger.warn("==============开始重新连接");
+            connect();
+            logger.warn("==============重连操作后客户端状态：" + client.isConnected());
+        } catch (Exception e) {
+            client.getClientId();
+            logger.error("重新连接出现异常", e);
         }
     }
 
