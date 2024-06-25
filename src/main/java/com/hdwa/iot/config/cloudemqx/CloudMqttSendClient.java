@@ -22,17 +22,43 @@ import org.springframework.stereotype.Component;
 public class CloudMqttSendClient {
 
     private static final Logger logger = LoggerFactory.getLogger(CloudMqttSendClient.class);
-
+    public static MqttClient client;
     @Autowired
     private CloudMqttProperties cloudMqttProperties;
 
-    public static MqttClient client;
+    /**
+     * 关闭连接
+     *
+     * @param mqttClient
+     */
+    public static void disconnect(MqttClient mqttClient) {
+        try {
+            if (mqttClient != null) {
+                mqttClient.disconnect();
+            }
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
 
+    /**
+     * 释放资源
+     *
+     * @param mqttClient
+     */
+    public static void close(MqttClient mqttClient) {
+        try {
+            if (mqttClient != null) {
+                mqttClient.close();
+            }
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
 
     public MqttClient getClient() {
         return client;
     }
-
 
     public void connect() {
 //        MqttClient client = null;
@@ -81,35 +107,5 @@ public class CloudMqttSendClient {
      */
     public void publish(String topic, String pushMessage) {
         this.publish(true, topic, pushMessage);
-    }
-
-    /**
-     * 关闭连接
-     *
-     * @param mqttClient
-     */
-    public static void disconnect(MqttClient mqttClient) {
-        try {
-            if (mqttClient != null) {
-                mqttClient.disconnect();
-            }
-        } catch (MqttException e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * 释放资源
-     *
-     * @param mqttClient
-     */
-    public static void close(MqttClient mqttClient) {
-        try {
-            if (mqttClient != null) {
-                mqttClient.close();
-            }
-        } catch (MqttException e) {
-            e.printStackTrace();
-        }
     }
 }

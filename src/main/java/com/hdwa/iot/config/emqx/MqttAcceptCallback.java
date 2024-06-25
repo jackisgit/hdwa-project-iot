@@ -46,13 +46,10 @@ public class MqttAcceptCallback implements MqttCallbackExtended {
 
     @Autowired
     ICovertAndSendService iCovertAndSendService;
-
-    @Autowired
-    private MqttProperties mqttProperties;
-
     @Autowired
     RedisUtil redisUtil;
-
+    @Autowired
+    private MqttProperties mqttProperties;
     @Value("${executor.isPoint}")
     private Boolean isPoint;
 

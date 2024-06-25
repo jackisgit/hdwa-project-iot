@@ -22,14 +22,11 @@ import org.springframework.stereotype.Component;
 public class MqttAcceptClient {
 
     private static final Logger logger = LoggerFactory.getLogger(MqttAcceptClient.class);
-
+    public static MqttClient client;
     @Autowired
     private MqttAcceptCallback mqttAcceptCallback;
-
     @Autowired
     private MqttProperties mqttProperties;
-
-    public static MqttClient client;
 
     private static MqttClient getClient() {
         return client;
@@ -75,20 +72,19 @@ public class MqttAcceptClient {
             return;
         }
         try {
-            logger.warn("==============连接已经断开，开始重连");
+            logger.warn("==============边端mqtt-连接已经断开，开始重连");
             client.disconnect();
             client.close();
-            logger.warn("==============已断开之前连接");
+            logger.warn("==============边端mqtt-已断开之前连接");
         } catch (Exception e) {
-            logger.error("断开连接出现异常", e);
+            logger.error("边端mqtt-断开连接出现异常", e);
         }
         try {
-            logger.warn("==============开始重新连接");
+            logger.warn("==============边端mqtt-开始重新连接");
             connect();
-            logger.warn("==============重连操作后客户端状态：" + client.isConnected());
+            logger.warn("==============边端mqtt-重连操作后客户端状态：" + client.isConnected());
         } catch (Exception e) {
-            client.getClientId();
-            logger.error("重新连接出现异常", e);
+            logger.error("边端mqtt-重新连接出现异常", e);
         }
     }
 

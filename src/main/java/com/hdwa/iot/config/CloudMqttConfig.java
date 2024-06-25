@@ -1,8 +1,6 @@
 package com.hdwa.iot.config;//package com.wd.iot.config;
 
 import com.hdwa.iot.config.cloudemqx.CloudMqttSendClient;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -24,7 +22,7 @@ public class CloudMqttConfig {
      * @return
      */
     @Bean
-    public CloudMqttSendClient getCloudMqttSendClient(){
+    public CloudMqttSendClient getCloudMqttSendClient() {
         cloudMqttSendClient.connect();
         return cloudMqttSendClient;
     }
