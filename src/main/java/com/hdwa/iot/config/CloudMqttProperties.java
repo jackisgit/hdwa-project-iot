@@ -71,10 +71,5 @@ public class CloudMqttProperties {
      */
     private String defaultTopic;
 
-    /**
-     * 广场id
-     */
-    private String buildingId;
-
 }
 

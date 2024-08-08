@@ -18,6 +18,7 @@ public class RedisConfig {
 
     /**
      * 自定义redisTemplate模板
+     *
      * @param factory
      * @return
      */

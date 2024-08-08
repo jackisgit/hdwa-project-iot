@@ -11,6 +11,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
 import org.springframework.stereotype.Component;
+
 import java.util.UUID;
 
 /**
@@ -22,23 +23,45 @@ import java.util.UUID;
 @Primary
 public class MqttSendClient {
 
-    private static final Logger logger = LoggerFactory.getLogger( MqttSendClient.class);
-
+    private static final Logger logger = LoggerFactory.getLogger(MqttSendClient.class);
+    public static MqttClient client;
     @Autowired
     private MqttSendCallBack mqttSendCallBack;
-
     @Autowired
     private MqttProperties mqttProperties;
 
-    public static MqttClient client;
+    /**
+     * 关闭连接
+     *
+     * @param mqttClient
+     */
+    public static void disconnect(MqttClient mqttClient) {
+        try {
+            if (mqttClient != null) mqttClient.disconnect();
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
 
+    /**
+     * 释放资源
+     *
+     * @param mqttClient
+     */
+    public static void close(MqttClient mqttClient) {
+        try {
+            if (mqttClient != null) mqttClient.close();
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
+    }
 
     public MqttClient getClient() {
         return client;
     }
 
     private static void setClient(MqttClient client) {
-         MqttAcceptClient.client = client;
+        MqttAcceptClient.client = client;
     }
 
     public MqttClient connect() {
@@ -98,33 +121,7 @@ public class MqttSendClient {
      * @param topic       主题
      * @param pushMessage 消息体
      */
-    public void publish( String topic, String pushMessage) {
-       this.publish(true,topic,pushMessage);
-    }
-
-    /**
-     * 关闭连接
-     *
-     * @param mqttClient
-     */
-    public static void disconnect(MqttClient mqttClient) {
-        try {
-            if (mqttClient != null) mqttClient.disconnect();
-        } catch (MqttException e) {
-            e.printStackTrace();
-        }
-    }
-
-    /**
-     * 释放资源
-     *
-     * @param mqttClient
-     */
-    public static void close(MqttClient mqttClient) {
-        try {
-            if (mqttClient != null) mqttClient.close();
-        } catch (MqttException e) {
-            e.printStackTrace();
-        }
+    public void publish(String topic, String pushMessage) {
+        this.publish(true, topic, pushMessage);
     }
 }

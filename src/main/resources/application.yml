@@ -24,16 +24,26 @@ mqtt:
   isOpen: true
   qos: 1
   default-topic: cloud/${projectIdNoPj}/setup,project/${projectIdNoPj}/report
-  building-id: ${projectId}
 
 #云端mqtt
 cloudmqtt:
-  client-id: HDWA-PROJECT-IOT-${projectIdNoPj}
+  client-id: HDWA-CLOUD-IOT-${projectIdNoPj}
   cleanSession: true
   reconnect: true
   keepAlive: 100
   isOpen: true
   qos: 1
   default-topic: cloud/${projectIdNoPj}/setup,cloud/${projectIdNoPj}/report
-  building-id: ${projectId}
 
+#消费mqtt线程信息
+executor:
+  #   是否打印线程信息
+  isPoint: true
+  #   核心线程数
+  corePoolSize: 20
+  #   最大线程数
+  maxPoolSize: 40
+  #   线程存活时间
+  keepAliveSeconds: 30
+  #   队列容量
+  queueCapacity: 10000

@@ -15,7 +15,7 @@ import org.springframework.stereotype.Component;
 @Component
 public class MqttSendCallBack implements MqttCallbackExtended {
 
-    private static final Logger logger = LoggerFactory.getLogger( MqttSendCallBack.class);
+    private static final Logger logger = LoggerFactory.getLogger(MqttSendCallBack.class);
 
     /**
      * 客户端断开后触发
@@ -35,9 +35,6 @@ public class MqttSendCallBack implements MqttCallbackExtended {
      */
     @Override
     public void messageArrived(String topic, MqttMessage mqttMessage) throws Exception {
-        logger.info("接收消息主题 : " + topic);
-        logger.info("接收消息Qos : " + mqttMessage.getQos());
-        logger.info("接收消息内容 : " + new String(mqttMessage.getPayload()));
     }
 
     /**

@@ -28,22 +28,25 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
     @Autowired
     CloudMqttSendClient cloudMqttSendClient;
 
+    String projectIdNoPj = System.getProperty("projectIdNoPj");
+
     @Override
     public void covertAndSendMsgToMqttAndSocket(String topic, JSONObject jsonObject) {
         try {
+            //重新放入mqtt_client_id
+            jsonObject.put("mqtt_client_id", String.format("iot-project-%s-client-0", projectIdNoPj));
             //推送给mqtt的数据不需要处理 直接推送
             cloudMqttSendClient.publish(topic, jsonObject.toString());
-            logger.info("topic【{}】,消息内容【{}】 ", topic, jsonObject.toString());
             //通过socket推送的数据需要处理一下
             if (ObjectUtil.isNotEmpty(jsonObject)) {
                 val content = jsonObject.getJSONArray("content");
                 if (CollectionUtil.isNotEmpty(content)) {
                     for (int i = 0; i < content.size(); i++) {
                         JSONObject contentItem = content.getJSONObject(i);
-                        final val meter = contentItem.getString("meter");
-                        final val funcId = contentItem.getInteger("funcid");
-                        final val time = contentItem.getString("time");
-                        final val value = contentItem.getString("value");
+                        val meter = contentItem.getString("meter");
+                        val funcId = contentItem.getInteger("funcid");
+                        val time = contentItem.getString("time");
+                        val value = contentItem.getString("value");
                         String sendString = StrUtil.format("{};{};{};{}", time, meter, funcId, StringUtils.defaultString(value));
                         JSONObject msg = new JSONObject();
                         msg.put("type", "iot");

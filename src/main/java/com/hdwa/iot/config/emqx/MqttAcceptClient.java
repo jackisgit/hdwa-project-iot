@@ -10,6 +10,7 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -20,22 +21,19 @@ import org.springframework.stereotype.Component;
 @Component
 public class MqttAcceptClient {
 
-    private static final Logger logger = LoggerFactory.getLogger( MqttAcceptClient.class);
-
+    private static final Logger logger = LoggerFactory.getLogger(MqttAcceptClient.class);
+    public static MqttClient client;
     @Autowired
     private MqttAcceptCallback mqttAcceptCallback;
-
     @Autowired
     private MqttProperties mqttProperties;
-
-    public static MqttClient client;
 
     private static MqttClient getClient() {
         return client;
     }
 
     private static void setClient(MqttClient client) {
-         MqttAcceptClient.client = client;
+        MqttAcceptClient.client = client;
     }
 
     /**
@@ -52,7 +50,7 @@ public class MqttAcceptClient {
             options.setKeepAliveInterval(mqttProperties.getKeepAlive());
             options.setAutomaticReconnect(mqttProperties.getReconnect());
             options.setCleanSession(mqttProperties.getCleanSession());
-             MqttAcceptClient.setClient(client);
+            MqttAcceptClient.setClient(client);
             try {
                 // 设置回调
                 client.setCallback(mqttAcceptCallback);
@@ -68,11 +66,25 @@ public class MqttAcceptClient {
     /**
      * 重新连接
      */
+    @Scheduled(cron = "0 0/1 * * * ?")
     public void reconnection() {
+        if (client.isConnected()) {
+            return;
+        }
         try {
-            client.connect();
-        } catch (MqttException e) {
-            e.printStackTrace();
+            logger.warn("==============边端mqtt-连接已经断开，开始重连");
+            client.disconnect();
+            client.close();
+            logger.warn("==============边端mqtt-已断开之前连接");
+        } catch (Exception e) {
+            logger.error("边端mqtt-断开连接出现异常", e);
+        }
+        try {
+            logger.warn("==============边端mqtt-开始重新连接");
+            connect();
+            logger.warn("==============边端mqtt-重连操作后客户端状态：" + client.isConnected());
+        } catch (Exception e) {
+            logger.error("边端mqtt-重新连接出现异常", e);
         }
     }
 
