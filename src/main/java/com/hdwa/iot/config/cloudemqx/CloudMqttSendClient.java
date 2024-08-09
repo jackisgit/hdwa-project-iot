@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Primary;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 /**
@@ -67,14 +68,39 @@ public class CloudMqttSendClient {
             MqttConnectOptions options = new MqttConnectOptions();
             options.setUserName(cloudMqttProperties.getUsername());
             options.setPassword(cloudMqttProperties.getPassword().toCharArray());
-//            options.setConnectionTimeout(mqttProperties.getTimeout());
-//            options.setKeepAliveInterval(mqttProperties.getKeepAlive());
-            options.setCleanSession(true);
-            options.setAutomaticReconnect(true);
+            options.setConnectionTimeout(cloudMqttProperties.getTimeout());
+            options.setKeepAliveInterval(cloudMqttProperties.getKeepAlive());
+            options.setCleanSession(cloudMqttProperties.getCleanSession());
+            options.setAutomaticReconnect(cloudMqttProperties.getReconnect());
             options.setMaxInflight(1048576);
             client.connect(options);
         } catch (Exception e) {
-            e.printStackTrace();
+            logger.error("云端mqtt-连接出现异常", e);
+        }
+    }
+
+    /**
+     * 重新连接
+     */
+    @Scheduled(cron = "10 0/1 * * * ?")
+    public void reconnection() {
+        if (client.isConnected()) {
+            return;
+        }
+        try {
+            logger.warn("==============云端mqtt-连接已经断开，开始重连");
+            client.disconnect();
+            client.close();
+            logger.warn("==============云端mqtt-已断开之前连接");
+        } catch (Exception e) {
+            logger.error("云端mqtt-断开连接出现异常", e);
+        }
+        try {
+            logger.warn("==============云端mqtt-开始重新连接");
+            connect();
+            logger.warn("==============云端mqtt-重连操作后客户端状态：" + client.isConnected());
+        } catch (Exception e) {
+            logger.error("云端mqtt-重新连接出现异常", e);
         }
     }
 
