@@ -172,7 +172,7 @@
     -->
 
     <!--设置日志输出文件的内容-->
-    <root level="info">
+    <root level="debug">
         <appender-ref ref="CONSOLE"/>
         <appender-ref ref="DEBUG_FILE"/>
         <appender-ref ref="INFO_FILE"/>

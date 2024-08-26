@@ -40,9 +40,9 @@ executor:
   #   是否打印线程信息
   isPoint: true
   #   核心线程数
-  corePoolSize: 20
+  corePoolSize: 40
   #   最大线程数
-  maxPoolSize: 40
+  maxPoolSize: 60
   #   线程存活时间
   keepAliveSeconds: 30
   #   队列容量

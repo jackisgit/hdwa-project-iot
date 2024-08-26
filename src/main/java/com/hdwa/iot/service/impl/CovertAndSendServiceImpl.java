@@ -1,16 +1,14 @@
 package com.hdwa.iot.service.impl;
 
 import cn.hutool.core.collection.CollectionUtil;
-import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.StrUtil;
+import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
 import com.hdwa.iot.config.cloudemqx.CloudMqttSendClient;
 import com.hdwa.iot.service.ICovertAndSendService;
 import com.hdwa.iot.utils.MqttUtil;
-import lombok.val;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -20,10 +18,10 @@ import org.springframework.stereotype.Service;
  * @createTime 2023/8/29
  * @description 消息转换及发送
  */
+@Slf4j
 @Service
 public class CovertAndSendServiceImpl implements ICovertAndSendService {
 
-    private static final Logger logger = LoggerFactory.getLogger(CovertAndSendServiceImpl.class);
 
     @Autowired
     CloudMqttSendClient cloudMqttSendClient;
@@ -32,31 +30,34 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
 
     @Override
     public void covertAndSendMsgToMqttAndSocket(String topic, JSONObject jsonObject) {
+        //推送给云端mqtt的数据
         try {
             //重新放入mqtt_client_id
             jsonObject.put("mqtt_client_id", String.format("iot-project-%s-client-0", projectIdNoPj));
-            //推送给mqtt的数据不需要处理 直接推送
             cloudMqttSendClient.publish(topic, jsonObject.toString());
-            //通过socket推送的数据需要处理一下
-            if (ObjectUtil.isNotEmpty(jsonObject)) {
-                val content = jsonObject.getJSONArray("content");
-                if (CollectionUtil.isNotEmpty(content)) {
-                    for (int i = 0; i < content.size(); i++) {
-                        JSONObject contentItem = content.getJSONObject(i);
-                        val meter = contentItem.getString("meter");
-                        val funcId = contentItem.getInteger("funcid");
-                        val time = contentItem.getString("time");
-                        val value = contentItem.getString("value");
-                        String sendString = StrUtil.format("{};{};{};{}", time, meter, funcId, StringUtils.defaultString(value));
-                        JSONObject msg = new JSONObject();
-                        msg.put("type", "iot");
-                        msg.put("data", sendString);
-                        MqttUtil.sendAllMessage(msg.toJSONString());
-                    }
+        } catch (Exception e) {
+            log.error("推送给云端mqtt数据异常:", e);
+        }
+
+        //通过socket推送给project-sdk
+        try {
+            JSONArray content = jsonObject.getJSONArray("content");
+            if (CollectionUtil.isNotEmpty(content)) {
+                for (int i = 0; i < content.size(); i++) {
+                    JSONObject contentItem = content.getJSONObject(i);
+                    String meter = contentItem.getString("meter");
+                    int funcId = contentItem.getInteger("funcid");
+                    String time = contentItem.getString("time");
+                    String value = contentItem.getString("value");
+                    String sendString = StrUtil.format("{};{};{};{}", time, meter, funcId, StringUtils.defaultString(value));
+                    JSONObject msg = new JSONObject();
+                    msg.put("type", "iot");
+                    msg.put("data", sendString);
+                    MqttUtil.sendAllMessage(msg.toJSONString());
                 }
             }
         } catch (Exception e) {
-            logger.error("发送采集数据异常:", e);
+            log.error("推送给project-sdk数据异常:", e);
         }
     }
 }
