@@ -35,6 +35,16 @@ cloudmqtt:
   qos: 1
   default-topic: cloud/${projectIdNoPj}/setup,cloud/${projectIdNoPj}/report
 
+#华为云mqtt
+cloudhuaweimqtt:
+  client-id: HDWA-CLOUD-IOT-${projectIdNoPj}
+  cleanSession: true
+  reconnect: true
+  keepAlive: 100
+  isOpen: true
+  qos: 1
+  default-topic: cloud/${projectIdNoPj}/setup,cloud/${projectIdNoPj}/report
+
 #消费mqtt线程信息
 executor:
   #   是否打印线程信息

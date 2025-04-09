@@ -4,3 +4,8 @@ cloudmqtt:
   username: admin
   password: wanda@1234
 
+#云端mqtt
+cloudhuaweimqtt:
+  hostUrl: tcp://172.27.140.208:1893
+  username: admin
+  password: wanda@1234
