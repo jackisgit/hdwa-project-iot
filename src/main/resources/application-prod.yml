@@ -1,6 +1,6 @@
 #云端mqtt
 cloudmqtt:
-  hostUrl: tcp://10.199.87.87:1893
+  hostUrl: tcp://172.27.140.208:1893
   username: admin
   password: wanda@1234
 
