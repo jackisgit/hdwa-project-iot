@@ -83,10 +83,7 @@ public class CloudMqttSendClient {
      */
     @Scheduled(cron = "0 0/1 * * * ?")
     public void reconnection() {
-        if (!client.isConnected()) {
-            log.error("云端--mqtt连接已经断开，请检查连接");
-        }
-       /* if (client.isConnected()) {
+        if (client.isConnected()) {
             return;
         }
         try {
@@ -103,7 +100,7 @@ public class CloudMqttSendClient {
             log.warn("==============云端mqtt-重连操作后客户端状态：" + client.isConnected());
         } catch (Exception e) {
             log.error("云端mqtt-重新连接出现异常", e);
-        }*/
+        }
     }
 
     /**
