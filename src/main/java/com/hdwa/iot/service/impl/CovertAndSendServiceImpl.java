@@ -4,6 +4,7 @@ import cn.hutool.core.collection.CollectionUtil;
 import cn.hutool.core.util.StrUtil;
 import com.alibaba.fastjson.JSONArray;
 import com.alibaba.fastjson.JSONObject;
+import com.hdwa.iot.config.cloudemqx.CloudHuaweiMqttSendClient;
 import com.hdwa.iot.config.cloudemqx.CloudMqttSendClient;
 import com.hdwa.iot.service.ICovertAndSendService;
 import com.hdwa.iot.utils.MqttUtil;
@@ -26,17 +27,26 @@ public class CovertAndSendServiceImpl implements ICovertAndSendService {
     @Autowired
     CloudMqttSendClient cloudMqttSendClient;
 
+    @Autowired
+    CloudHuaweiMqttSendClient cloudHuaweiMqttSendClient;
+
     String projectIdNoPj = System.getProperty("projectIdNoPj");
 
     @Override
     public void covertAndSendMsgToMqttAndSocket(String topic, JSONObject jsonObject) {
+        //重新放入mqtt_client_id
+        jsonObject.put("mqtt_client_id", String.format("iot-project-%s-client-0", projectIdNoPj));
         //推送给云端mqtt的数据
         try {
-            //重新放入mqtt_client_id
-            jsonObject.put("mqtt_client_id", String.format("iot-project-%s-client-0", projectIdNoPj));
             cloudMqttSendClient.publish(topic, jsonObject.toString());
         } catch (Exception e) {
             log.error("推送给云端mqtt数据异常:", e);
+        }
+
+        try {
+            cloudHuaweiMqttSendClient.publish(topic, jsonObject.toString());
+        } catch (Exception e) {
+            log.error("推送给酒仙桥云端mqtt数据异常:", e);
         }
 
         //通过socket推送给project-sdk

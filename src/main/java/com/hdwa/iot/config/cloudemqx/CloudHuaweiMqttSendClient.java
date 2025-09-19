@@ -73,7 +73,7 @@ public class CloudHuaweiMqttSendClient {
             options.setMaxInflight(1048576);
             client.connect(options);
         } catch (Exception e) {
-            log.error("华为云云端mqtt-连接出现异常", e);
+            log.error("酒仙桥云端mqtt-连接出现异常", e);
         }
     }
 
@@ -83,7 +83,7 @@ public class CloudHuaweiMqttSendClient {
     @Scheduled(cron = "0 0/1 * * * ?")
     public void reconnection() {
         if (!client.isConnected()) {
-            log.error("华为云云端--mqtt连接已经断开，请检查连接");
+            log.error("酒仙桥云端--mqtt连接已经断开，请检查连接");
         }
        /* if (client.isConnected()) {
             return;
@@ -122,7 +122,7 @@ public class CloudHuaweiMqttSendClient {
             try {
                 client.publish(topic, message);
             } catch (Exception e) {
-                log.error("华为云云端mqtt发送消息出现异常：{}", e.getMessage());
+                log.error("酒仙桥云端mqtt发送消息出现异常：{}", e.getMessage());
             }
         }
     }

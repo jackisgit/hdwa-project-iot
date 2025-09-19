@@ -1,11 +1,11 @@
 #云端mqtt
 cloudmqtt:
-  hostUrl: tcp://10.199.87.87:1893
+  hostUrl: tcp://172.27.140.208:1893
   username: admin
   password: wanda@1234
 
 #云端mqtt
 cloudhuaweimqtt:
-  hostUrl: tcp://172.27.140.208:1893
+  hostUrl: tcp://10.196.28.40:1883
   username: admin
   password: wanda@1234
